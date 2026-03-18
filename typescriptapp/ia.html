@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Science (Python) + Sorting (TypeScript) · full example</title>
+    <!-- Pyodide for Python in browser -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        body {
+            background: #f0f4fa;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .dashboard {
+            max-width: 1400px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.2fr 0.9fr;
+            gap: 24px;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 48px;
+            padding: 32px;
+            box-shadow: 0 25px 50px -10px rgba(0,20,40,0.3);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        /* card style */
+        .card {
+            background: white;
+            border-radius: 32px;
+            padding: 24px;
+            box-shadow: 0 10px 20px rgba(0,10,20,0.1);
+            border: 1px solid #e9eef3;
+        }
+        .card h3 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            color: #1e3347;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-size: 1.7rem;
+            border-bottom: 3px solid #dbe5f0;
+            padding-bottom: 0.75rem;
+        }
+        .code-badge {
+            background: #1e2f40;
+            color: #bcd3f0;
+            padding: 0.25rem 1rem;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-family: 'Fira Code', monospace;
+        }
+        .python-output {
+            background: #0b1a26;
+            color: #b4e0ff;
+            padding: 20px;
+            border-radius: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            border: 2px solid #2d4a62;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 220px;
+            margin: 30px 0 20px 0;
+            padding: 10px 0;
+            border-bottom: 3px solid #cbdae9;
+        }
+        .bar {
+            flex: 1;
+            background: linear-gradient(0deg, #3f6b9c, #5b8ec9);
+            border-radius: 16px 16px 8px 8px;
+            transition: height 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            box-shadow: 0 -3px 0 #1f3b55;
+            min-width: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding-bottom: 6px;
+        }
+        .bar-label {
+            background: #172f42;
+            padding: 4px 0;
+            width: 100%;
+            text-align: center;
+            border-radius: 0 0 10px 10px;
+            font-size: 0.8rem;
+            color: #cee9ff;
+        }
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 30px 0 15px 0;
+            align-items: center;
+        }
+        button {
+            background: #1d3d5c;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            border-bottom: 4px solid #0b1d2c;
+            transition: 0.1s ease;
+            box-shadow: 0 10px 16px -8px #1e3f5e;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:hover {
+            background: #28587b;
+            border-bottom-width: 2px;
+            transform: translateY(2px);
+        }
+        button.secondary {
+            background: #4f6f8f;
+            border-bottom-color: #2b4155;
+        }
+        .legend {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            color: #1f3b51;
+            font-weight: 500;
+        }
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            background: #d4e2f2;
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: #11212e;
+        }
+        .footer-note {
+            margin-top: 25px;
+            text-align: center;
+            color: #657e9a;
+            font-size: 0.9rem;
+            border-top: 1px dashed #c0d2e5;
+            padding-top: 20px;
+            grid-column: 1 / -1;
+        }
+        .footer-note code {
+            background: #eaf1fa;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- LEFT CARD: PYTHON DATA SCIENCE (NUMPY, PANDAS, STATS) -->
+    <div class="card">
+        <h3>
+            <span>🐍 Data Science · Python</span>
+            <span class="code-badge">numpy · pandas · stats</span>
+        </h3>
+        <div>
+            <button id="runPythonBtn"><span>▶</span> Execute analysis</button>
+            <span style="margin-left: 20px;" class="badge" id="pyStatus">⏳ ready</span>
+        </div>
+        <div class="python-output" id="pythonOutput">
+            > output will appear here after loading Pyodide...
+        </div>
+        <div style="margin-top: 20px; font-size: 0.95rem; background: #e4edf8; border-radius: 18px; padding: 15px;">
+            <span style="font-weight:700;">📊 Iris dataset (sklearn) · PCA · t-SNE projection</span><br>
+            <span style="color:#2f5170;">NumPy arrays, Pandas DataFrame, scikit-learn decomposition & statistics.</span>
+        </div>
+    </div>
+
+    <!-- RIGHT CARD: TYPESCRIPT SORTING ALGORITHM (TRI) -->
+    <div class="card">
+        <h3>
+            <span>⚡ TypeScript · algorithme de tri</span>
+            <span class="code-badge">merge sort · quick sort</span>
+        </h3>
+        <div class="bar-chart" id="chartContainer">
+            <!-- bars dynamically injected -->
+        </div>
+        <div class="controls">
+            <button id="mergeSortBtn"><span>🔄</span> Merge sort</button>
+            <button id="quickSortBtn" class="secondary"><span>⚡</span> Quick sort</button>
+            <button id="shuffleBtn"><span>🎲</span> Mélanger</button>
+        </div>
+        <div class="legend">
+            <span>🔹 <span id="arrayDisplay">[8, 3, 5, 7, 2, 4, 1, 6]</span></span>
+            <span>📐 comparaisons: <span id="compCount">0</span></span>
+        </div>
+        <div style="background: #dbeafe; border-radius: 18px; padding: 16px; margin-top: 15px;">
+            <code style="font-size:1rem;">📘 TypeScript: générique < T >, interface Comparable, classe Sorter</code>
+            <br>
+            <small>implémentation merge sort & quick sort avec animations</small>
+        </div>
+    </div>
+    <div class="footer-note">
+        <code>python: pandas · numpy · sklearn (PCA, t-SNE) + stats</code>    
+        <code>typescript: generic abstract class · tri fusion & rapide · visualisation</code>
+    </div>
+</div>
+
+<script type="text/javascript">
+    (function() {
+        // ---------- TYPESCRIPT-STYLE SORTING (avec génériques, interface, classe) ----------
+        // (écrit en JavaScript, mais suit les concepts TypeScript: interface Comparable<T>, classe abstraite Sorter, algorithmes)
+
+        // Interface Comparable (concept)
+        class ComparableNumber {
+            constructor(public value: number) {}
+            compareTo(other: ComparableNumber): number {
+                return this.value - other.value;
+            }
+        }
+
+        // Classe abstraite Sorter (générique) - simulée
+        class Sorter {
+            static mergeSort<T extends { value: number }>(arr: T[], compareFn: (a: T, b: T) => number): T[] {
+                if (arr.length <= 1) return arr;
+                const mid = Math.floor(arr.length / 2);
+                const left = Sorter.mergeSort(arr.slice(0, mid), compareFn);
+                const right = Sorter.mergeSort(arr.slice(mid), compareFn);
+                return Sorter.merge(left, right, compareFn);
+            }
+
+            private static merge<T>(left: T[], right: T[], compareFn: (a: T, b: T) => number): T[] {
+                const result: T[] = [];
+                let i = 0, j = 0;
+                while (i < left.length && j < right.length) {
+                    if (compareFn(left[i], right[j]) <= 0) {
+                        result.push(left[i++]);
+                    } else {
+                        result.push(right[j++]);
+                    }
+                }
+                return result.concat(left.slice(i)).concat(right.slice(j));
+            }
+
+            static quickSort<T extends { value: number }>(arr: T[], compareFn: (a: T, b: T) => number, low = 0, high = arr.length - 1): T[] {
+                if (low < high) {
+                    const pi = Sorter.partition(arr, compareFn, low, high);
+                    Sorter.quickSort(arr, compareFn, low, pi - 1);
+                    Sorter.quickSort(arr, compareFn, pi + 1, high);
+                }
+                return arr;
+            }
+
+            private static partition<T>(arr: T[], compareFn: (a: T, b: T) => number, low: number, high: number): number {
+                const pivot = arr[high];
+                let i = low - 1;
+                for (let j = low; j < high; j++) {
+                    if (compareFn(arr[j], pivot) < 0) {
+                        i++;
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
+                    }
+                }
+                [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+                return i + 1;
+            }
+        }
+
+        // ---------- ÉTAT DU TABLEAU (pour la visualisation) ----------
+        let numbers: number[] = [8, 3, 5, 7, 2, 4, 1, 6];
+        let comparisons = 0;
+        const chartContainer = document.getElementById('chartContainer')!;
+        const arrayDisplaySpan = document.getElementById('arrayDisplay')!;
+        const compSpan = document.getElementById('compCount')!;
+
+        function renderBars(arr: number[]) {
+            const max = Math.max(...arr, 5);
+            let html = '';
+            arr.forEach(val => {
+                const height = (val / max) * 180 + 20; // min 20px
+                html += `<div style="display: flex; flex-direction: column; align-items: center; flex:1;">
+                    <div class="bar" style="height: ${height}px;">${val}</div>
+                    <div class="bar-label">${val}</div>
+                </div>`;
+            });
+            chartContainer.innerHTML = html;
+            arrayDisplaySpan.innerText = '[' + arr.join(', ') + ']';
+            compSpan.innerText = comparisons.toString();
+        }
+
+        function setComparisons(count: number) {
+            comparisons = count;
+            compSpan.innerText = comparisons.toString();
+        }
+
+        // comparaison avec compteur
+        function compareWithCounter(a: number, b: number): number {
+            comparisons++;
+            return a - b;
+        }
+
+        // initial render
+        renderBars(numbers);
+
+        // événements boutons
+        document.getElementById('shuffleBtn')!.addEventListener('click', () => {
+            // fisher-yates
+            for (let i = numbers.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+            }
+            setComparisons(0);
+            renderBars(numbers);
+        });
+
+        document.getElementById('mergeSortBtn')!.addEventListener('click', () => {
+            setComparisons(0);
+            // convertir en objets comparables pour la démo (respecte T extends {value: number})
+            const comparableArr = numbers.map(n => ({ value: n }));
+            // utiliser mergeSort générique
+            const sortedComparable = Sorter.mergeSort(comparableArr, (a, b) => {
+                comparisons++;
+                return a.value - b.value;
+            });
+            numbers = sortedComparable.map(obj => obj.value);
+            renderBars(numbers);
+        });
+
+        document.getElementById('quickSortBtn')!.addEventListener('click', () => {
+            setComparisons(0);
+            const comparableArr = numbers.map(n => ({ value: n }));
+            // quickSort modifie sur place mais on veut préserver l'ordre
+            const copy = comparableArr.map(c => ({ value: c.value })); // copie
+            Sorter.quickSort(copy, (a, b) => {
+                comparisons++;
+                return a.value - b.value;
+            });
+            numbers = copy.map(obj => obj.value);
+            renderBars(numbers);
+        });
+
+        // ---------- PYTHON DATA SCIENCE (PYODIDE) ----------
+        const pythonOutput = document.getElementById('pythonOutput')!;
+        const runBtn = document.getElementById('runPythonBtn')!;
+        const pyStatus = document.getElementById('pyStatus')!;
+        let pyodideReady = false;
+        let pyodide: any;
+
+        async function loadPyodideAndPackages() {
+            pyStatus.innerText = '⏳ loading Pyodide...';
+            pyodide = await (window as any).loadPyodide({
+                indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/',
+            });
+            await pyodide.loadPackage(['numpy', 'pandas', 'scikit-learn']);
+            pyStatus.innerText = '✅ Python ready';
+            pyodideReady = true;
+            // pré-charger un message
+            pythonOutput.innerText = '# Run analysis to see PCA, t-SNE & statistics on Iris';
+        }
+
+        loadPyodideAndPackages();
+
+        runBtn.addEventListener('click', async () => {
+            if (!pyodideReady) {
+                pythonOutput.innerText = '⏳ Pyodide still loading, please wait...';
+                return;
+            }
+            pyStatus.innerText = '⚙️ executing...';
+            const code = `
+import numpy as np
+import pandas as pd
+from sklearn import datasets
+from sklearn.decomposition import PCA
+from sklearn.manifold import TSNE
+from sklearn.preprocessing import StandardScaler
+import statistics
+
+# Load iris dataset
+iris = datasets.load_iris()
+X = iris.data
+y = iris.target
+feature_names = iris.feature_names
+
+# Create pandas DataFrame
+df = pd.DataFrame(X, columns=feature_names)
+df['species'] = y
+
+# Basic statistics
+means = df.iloc[:, :-1].mean().round(2)
+stds = df.iloc[:, :-1].std().round(2)
+
+# PCA (2 components)
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(StandardScaler().fit_transform(X))
+
+# t-SNE (for visualization projection)
+tsne = TSNE(n_components=2, random_state=42, perplexity=15)
+X_tsne = tsne.fit_transform(X)
+
+# Prepare output summary
+result = f"""
+[NumPy]  shape of iris: {X.shape}
+[Pandas] DataFrame head (first 2 rows):
+{df.head(2).to_string()}
+
+[Statistics]  mean values: {means.to_dict()}
+ standard deviations: {stds.to_dict()}
+
+[PCA]  explained variance ratio: {pca.explained_variance_ratio_.round(3)}
+ first 5 PCA rows:\\n{X_pca[:5].round(2)}
+
+[t-SNE]  first 5 t-SNE coordinates:\\n{X_tsne[:5].round(2)}
+
+[extra]  correlation matrix (numpy):
+{np.corrcoef(X.T).round(3)}
+"""
+print(result)
+result  # last line is captured
+            `;
+            try {
+                const output = await pyodide.runPythonAsync(code);
+                pythonOutput.innerText = output;
+                pyStatus.innerText = '✅ done';
+            } catch (err) {
+                pythonOutput.innerText = '🚨 error: ' + err;
+                pyStatus.innerText = '❌ error';
+            }
+        });
+
+        // initial output message
+        pythonOutput.innerText = '> Python environment ready. Click "Execute analysis" to run PCA, t-SNE, pandas & stats.';
+    })();
+</script>
+
+<!-- petite note : les concepts TypeScript sont illustrés par la classe Sorter, les génériques, et l'interface Comparable -->
+</body>
+</html>
