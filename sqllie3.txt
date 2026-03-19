@@ -1,0 +1,5 @@
+CREATE TABLE temp_files (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    filename TEXT,
+    path TEXT
+);
